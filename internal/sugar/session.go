@@ -27,5 +27,7 @@ func (s *LiveSession) Value() int {
 func CloneSession(s *LiveSession) *LiveSession {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return &LiveSession{label: s.label}
+	// 同步走动计数：克隆必须携带源会话当前的 n，否则从 0 起步会让
+	// 后续 Inc() 与源会话早期编号重叠，造成分叉编号错乱。
+	return &LiveSession{label: s.label, n: s.n}
 }
